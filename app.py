@@ -16,6 +16,7 @@ import re
 import hashlib
 
 from rag_bm25 import build_bm25_index, tokenize
+from rag_history import get_chat_history
 from rag_store import (
     DEFAULT_CHROMA_DIR,
     chunk_id,
@@ -431,27 +432,6 @@ def process_documents(ollama_url: str, model: str, files: List[io.BytesIO], chun
                     }
                 })
     return documents, summaries
-
-def get_chat_history(messages: List[Dict[str, str]], memory_size: int) -> str:
-    """
-    Format the recent chat history into a string representation.
-
-    This function takes the list of chat messages and formats the most recent
-    question-answer pairs into a string, based on the specified memory size.
-
-    Args:
-        messages (List[Dict[str, str]]): The list of chat messages.
-        memory_size (int): The number of recent question-answer pairs to include.
-
-    Returns:
-        str: A formatted string representation of the recent chat history.
-    """
-    history = messages[-memory_size*2:]  # Get last n question-answer pairs
-    formatted_history = []
-    for msg in history:
-        role = "Human" if msg["role"] == "user" else "AI"
-        formatted_history.append(f"{role}: {msg['content']}")
-    return "\n".join(formatted_history)
 
 def keyword_search(query: str, documents: List[Dict[str, Union[str, Dict[str, Union[str, int]]]]]) -> Dict[str, float]:
     """
